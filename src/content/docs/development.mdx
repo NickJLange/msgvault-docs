@@ -39,6 +39,10 @@ make lint
 go vet ./...
 ```
 
+:::note[Build Flags]
+FTS5 support requires `CGO_CFLAGS="-DSQLITE_ENABLE_FTS5"` during build (configured in `Makefile`, `Dockerfile`, and `flake.nix`). Encryption support requires `mutecomm/go-sqlcipher` with SQLCipher 4.5.x.
+:::
+
 ## Code Conventions
 
 - **TUI**: Bubble Tea for model/update, lipgloss for styling
@@ -47,6 +51,7 @@ go vet ./...
 - **Tests**: Table-driven tests
 - **Cancellation**: Context-based cancellation for long operations
 - **Encoding**: Charset detection via `gogs/chardet`, conversion via `golang.org/x/text/encoding`
+- **Encryption**: Database encryption via SQLCipher (`mutecomm/go-sqlcipher/v4`), Parquet encryption via DuckDB Modular Encryption (base64-encoded 32-byte keys), file encryption via AES-256-GCM for attachments and tokens, pluggable key providers (keyring, passphrase, keyfile, env, exec). All DB operations must use `store.Open()` or `store.OpenEncrypted()` through the `Store` struct
 
 ## SQL Guidelines
 
@@ -79,8 +84,8 @@ WHERE EXISTS (
 | `cobra` | CLI framework |
 | `charmbracelet/bubbletea` | TUI framework |
 | `charmbracelet/lipgloss` | TUI styling |
-| `mattn/go-sqlite3` | SQLite with CGO (FTS5) |
-| `marcboeker/go-duckdb` | DuckDB driver for Parquet |
+| `mutecomm/go-sqlcipher/v4` | SQLite with CGO, FTS5, and SQLCipher encryption |
+| `duckdb/duckdb-go/v2` | DuckDB driver for Parquet with Modular Encryption |
 | `gogs/chardet` | Character set detection |
 | `golang.org/x/text` | Text encoding conversion |
 

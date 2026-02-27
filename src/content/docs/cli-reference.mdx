@@ -401,6 +401,90 @@ msgvault delete-staged [batch-id] [flags]
 
 ---
 
+## encrypt
+
+Encrypt existing data at rest using SQLCipher and AES-256-GCM. Encrypts the SQLite database, attachment files, and OAuth token files. If no encryption key exists, one is generated and stored using the configured provider (default: OS keyring).
+
+```bash
+msgvault encrypt
+```
+
+---
+
+## decrypt
+
+Decrypt data files for export or migration. Reverses encryption applied by `msgvault encrypt`.
+
+```bash
+msgvault decrypt
+```
+
+---
+
+## key
+
+Manage encryption keys. See the [Encryption Guide](/guides/encryption/) for full setup instructions.
+
+### key init
+
+Generate a new encryption key and store it using the configured provider.
+
+```bash
+msgvault key init [flags]
+```
+
+| Flag | Description |
+|---|---|
+| `--provider` | Key provider (`keyring`, `keyfile`) |
+
+### key export
+
+Export the encryption key for backup.
+
+```bash
+msgvault key export --out <file>
+msgvault key export --stdout
+```
+
+| Flag | Description |
+|---|---|
+| `--out <file>` | Output file path |
+| `--stdout` | Write key to stdout |
+
+### key import
+
+Import an encryption key from a backup.
+
+```bash
+msgvault key import --from <file>
+msgvault key import --stdin
+```
+
+| Flag | Description |
+|---|---|
+| `--from <file>` | Key file to import |
+| `--stdin` | Read key from stdin |
+| `--provider` | Target provider (`keyring`, `keyfile`) |
+| `--keyfile-path` | Path for keyfile provider |
+
+### key fingerprint
+
+Display a fingerprint of the current encryption key for verification.
+
+```bash
+msgvault key fingerprint
+```
+
+### key rotate
+
+Rotate the encryption key. Re-encrypts the database, attachments, and tokens with a new key.
+
+```bash
+msgvault key rotate
+```
+
+---
+
 ## repair-encoding
 
 Fix UTF-8 encoding issues in existing messages.
