@@ -51,7 +51,7 @@ FTS5 support requires `CGO_CFLAGS="-DSQLITE_ENABLE_FTS5"` during build (configur
 - **Tests**: Table-driven tests
 - **Cancellation**: Context-based cancellation for long operations
 - **Encoding**: Charset detection via `gogs/chardet`, conversion via `golang.org/x/text/encoding`
-- **Encryption**: Database encryption via SQLCipher (`mutecomm/go-sqlcipher/v4`), Parquet encryption via DuckDB Modular Encryption (base64-encoded 32-byte keys), file encryption via AES-256-GCM for attachments and tokens, pluggable key providers (keyring, passphrase, keyfile, env, exec). All DB operations must use `store.Open()` or `store.OpenEncrypted()` through the `Store` struct
+- **Encryption**: Database encryption via SQLCipher (`mutecomm/go-sqlcipher/v4`), Parquet encryption via DuckDB Modular Encryption (base64-encoded 32-byte keys), file encryption via AES-256-GCM for attachments and tokens, pluggable key providers (keyring, keyfile, env, exec). All DB operations must use `store.Open()` or `store.OpenEncrypted()` through the `Store` struct
 
 ## SQL Guidelines
 

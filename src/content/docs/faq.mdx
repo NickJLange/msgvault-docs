@@ -40,6 +40,14 @@ Yes. While Gmail sync is the primary data source, you can import email from any 
 
 Only if you explicitly run the full deletion workflow. Staging messages for deletion in the TUI does not touch Gmail. You must run `msgvault delete-staged` to permanently delete staged messages from Gmail. This is irreversible on Gmail's servers, so review your staged manifests carefully. Your local archive is always preserved. See [Deleting Email](/usage/deletion/) for the complete process.
 
+<p class="faq-question">Does msgvault encrypt my data?</p>
+
+Yes, optionally. msgvault supports encryption at rest using three layers: SQLCipher for the database, AES-256-GCM for attachments and OAuth tokens, and DuckDB Modular Encryption for the Parquet analytics cache. All three layers use the same 256-bit key, managed by a pluggable provider (OS keychain, keyfile, environment variable, or external command). See the [Encryption Guide](/guides/encryption/) for setup.
+
+<p class="faq-question">What happens if I lose my encryption key?</p>
+
+**Your data is unrecoverable.** There is no backdoor, no recovery mechanism, and no way to brute-force a 256-bit key. Always back up your key immediately after setup: `msgvault key export --out ~/msgvault-key-backup.txt`. Store the backup in a safe, separate location.
+
 ---
 
 Have a question not covered here? Join the [msgvault Discord server](https://discord.gg/fDnmxB8Wkq) or [open an issue on GitHub](https://github.com/wesm/msgvault/issues).

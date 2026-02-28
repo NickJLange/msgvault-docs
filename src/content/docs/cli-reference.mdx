@@ -403,7 +403,7 @@ msgvault delete-staged [batch-id] [flags]
 
 ## encrypt
 
-Encrypt existing data at rest using SQLCipher and AES-256-GCM. Encrypts the SQLite database, attachment files, and OAuth token files. If no encryption key exists, one is generated and stored using the configured provider (default: OS keyring).
+Encrypt existing data at rest using SQLCipher and AES-256-GCM. Encrypts the SQLite database, attachment files, and OAuth token files. When using the `keyring` provider (default), a key is auto-generated if none exists. For other providers, run `msgvault key init` first or provide the key via environment/command.
 
 ```bash
 msgvault encrypt

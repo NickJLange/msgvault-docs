@@ -71,7 +71,7 @@ export MSGVAULT_ENCRYPTION_KEY="base64-encoded-32-byte-key"
 
 ### External Command
 
-Runs a command that outputs the raw 32-byte key on stdout.
+Runs a command that outputs a base64-encoded 32-byte key on stdout.
 
 ```toml
 [encryption]
@@ -130,7 +130,7 @@ Generate a new key and re-encrypt all data:
 msgvault key rotate
 ```
 
-This re-encrypts the database (via SQLCipher `sqlcipher_export()`), all attachment and token files, and rebuilds the Parquet analytics cache.
+This re-keys the database (via SQLCipher `PRAGMA rekey`), re-encrypts all attachment and token files, and clears the Parquet analytics cache. The cache is rebuilt automatically on the next TUI launch or `build-cache` run.
 
 ## Encrypting an Existing Archive
 

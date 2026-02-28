@@ -126,7 +126,7 @@ provider = "env"        # reads MSGVAULT_ENCRYPTION_KEY environment variable
 provider = "exec"
 
 [encryption.exec]
-command = "/path/to/key-script"   # must output raw 32-byte key
+command = "/path/to/key-script"   # must output base64-encoded 32-byte key
 ```
 
 ### `[[accounts]]`
@@ -160,6 +160,7 @@ Both options are equivalent: `config.toml` is loaded from the specified director
 | Variable | Description |
 |---|---|
 | `MSGVAULT_HOME` | Base directory for all data (default: `~/.msgvault`) |
+| `MSGVAULT_ENCRYPTION_KEY` | Base64-encoded 32-byte encryption key (used when `provider = "env"`) |
 
 ## File Locations
 
