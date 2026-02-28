@@ -94,6 +94,41 @@ Settings for the web server started by `msgvault serve`. See [Web Server](/api-s
 | `cors_credentials` | `false` | Allow credentials in CORS requests |
 | `cors_max_age` | `0` | CORS preflight cache duration in seconds |
 
+### `[encryption]`
+
+Settings for encryption at rest. See the [Encryption Guide](/guides/encryption/) for setup instructions.
+
+| Key | Default | Description |
+|---|---|---|
+| `enabled` | `false` | Enable encryption at rest |
+| `provider` | `keyring` | Key provider: `keyring`, `keyfile`, `env`, or `exec` |
+
+**Provider-specific settings:**
+
+```toml
+[encryption]
+enabled = true
+provider = "keyring"    # OS keychain (macOS Keychain, GNOME Keyring, Windows Credential Manager)
+
+# --- or ---
+[encryption]
+provider = "keyfile"
+
+[encryption.keyfile]
+path = "/path/to/keyfile"
+
+# --- or ---
+[encryption]
+provider = "env"        # reads MSGVAULT_ENCRYPTION_KEY environment variable
+
+# --- or ---
+[encryption]
+provider = "exec"
+
+[encryption.exec]
+command = "/path/to/key-script"   # must output base64-encoded 32-byte key
+```
+
 ### `[[accounts]]`
 
 Scheduled sync accounts for the web server. Each `[[accounts]]` entry defines a cron schedule for automatic background syncing.
@@ -125,6 +160,7 @@ Both options are equivalent: `config.toml` is loaded from the specified director
 | Variable | Description |
 |---|---|
 | `MSGVAULT_HOME` | Base directory for all data (default: `~/.msgvault`) |
+| `MSGVAULT_ENCRYPTION_KEY` | Base64-encoded 32-byte encryption key (used when `provider = "env"`) |
 
 ## File Locations
 

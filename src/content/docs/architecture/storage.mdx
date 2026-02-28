@@ -5,12 +5,12 @@ description: SQLite schema, Parquet analytics cache, content-addressed attachmen
 
 ## Storage Layers
 
-| Layer | Role | Location |
-|---|---|---|
-| SQLite | System of record | `~/.msgvault/msgvault.db` |
-| Parquet | Analytics cache | `~/.msgvault/analytics/` |
-| Attachments | Content-addressed files | `~/.msgvault/attachments/` |
-| Tokens | OAuth credentials | `~/.msgvault/tokens/` |
+| Layer | Role | Location | Encryption (when enabled) |
+|---|---|---|---|
+| SQLite | System of record | `~/.msgvault/msgvault.db` | SQLCipher (AES-256-CBC) |
+| Parquet | Analytics cache | `~/.msgvault/analytics/` | DuckDB Modular Encryption |
+| Attachments | Content-addressed files | `~/.msgvault/attachments/` | AES-256-GCM |
+| Tokens | OAuth credentials | `~/.msgvault/tokens/` | AES-256-GCM |
 
 ## SQLite (System of Record)
 

@@ -1,0 +1,172 @@
+---
+title: Encryption at Rest
+description: Encrypt your msgvault database, attachments, and analytics cache.
+---
+
+msgvault supports encryption at rest using a three-layer architecture:
+
+| Layer | Technology | What it protects |
+|---|---|---|
+| **Database** | SQLCipher (AES-256-CBC) | SQLite database (messages, metadata, FTS index) |
+| **Files** | AES-256-GCM | Attachments and OAuth tokens |
+| **Analytics** | DuckDB Modular Encryption | Parquet cache files used by the TUI |
+
+All three layers use the same 256-bit key, managed by a pluggable key provider.
+
+## Quick Start
+
+```bash
+# 1. Initialize an encryption key (stored in OS keychain by default)
+msgvault key init
+
+# 2. Encrypt existing data
+msgvault encrypt
+
+# 3. Back up your key
+msgvault key export --out ~/msgvault-key-backup.txt
+```
+
+After encryption, all commands work transparently — the key is retrieved automatically from the configured provider.
+
+## Key Providers
+
+msgvault supports multiple key providers, configured in `config.toml`:
+
+### OS Keychain (default)
+
+Uses the operating system's credential store: macOS Keychain, GNOME Keyring, or Windows Credential Manager.
+
+```toml
+[encryption]
+enabled = true
+provider = "keyring"
+```
+
+### Key File
+
+Stores the base64-encoded key in a file. Set permissions to `0600`.
+
+```toml
+[encryption]
+enabled = true
+provider = "keyfile"
+
+[encryption.keyfile]
+path = "/path/to/msgvault.key"
+```
+
+### Environment Variable
+
+Reads the base64-encoded key from `MSGVAULT_ENCRYPTION_KEY`.
+
+```toml
+[encryption]
+enabled = true
+provider = "env"
+```
+
+```bash
+export MSGVAULT_ENCRYPTION_KEY="base64-encoded-32-byte-key"
+```
+
+### External Command
+
+Runs a command that outputs a base64-encoded 32-byte key on stdout.
+
+```toml
+[encryption]
+enabled = true
+provider = "exec"
+
+[encryption.exec]
+command = "/path/to/get-key-script"
+```
+
+## Key Management
+
+### Back Up Your Key
+
+:::caution
+If you lose your encryption key, your data is **unrecoverable**. Always keep a backup.
+:::
+
+```bash
+# Export to a file
+msgvault key export --out ~/msgvault-key-backup.txt
+
+# Or pipe to another tool
+msgvault key export --stdout | gpg --encrypt -r you@example.com > key.gpg
+```
+
+### Import a Key
+
+Restore a key on a new machine or into a different provider:
+
+```bash
+# From a file into OS keychain
+msgvault key import --from ~/msgvault-key-backup.txt
+
+# From stdin
+cat key.txt | msgvault key import --stdin
+
+# Into a specific provider
+msgvault key import --from key.txt --provider keyfile --keyfile-path /path/to/keyfile
+```
+
+### Verify Key Fingerprint
+
+Compare fingerprints across machines to confirm they use the same key:
+
+```bash
+msgvault key fingerprint
+# SHA-256: a1b2c3d4e5f6a7b8
+```
+
+### Rotate Key
+
+Generate a new key and re-encrypt all data:
+
+```bash
+msgvault key rotate
+```
+
+This re-keys the database (via SQLCipher `PRAGMA rekey`), re-encrypts all attachment and token files, and clears the Parquet analytics cache. The cache is rebuilt automatically on the next TUI launch or `build-cache` run.
+
+## Encrypting an Existing Archive
+
+If you already have unencrypted data:
+
+```bash
+# Initialize key and encrypt everything
+msgvault key init
+msgvault encrypt
+
+# Rebuild analytics cache with encryption
+msgvault build-cache --full-rebuild
+```
+
+The `encrypt` command handles the database migration (via `sqlcipher_export()`), then encrypts each attachment and token file with AES-256-GCM.
+
+## Decrypting for Export
+
+To export your data in unencrypted form (e.g., for migration):
+
+```bash
+msgvault decrypt
+```
+
+This reverses all encryption: decrypts the SQLite database, attachment files, and token files. The analytics cache should be rebuilt afterward with `msgvault build-cache --full-rebuild`.
+
+## TUI Indicator
+
+When encryption is active, the TUI displays a 🔒 icon in the footer bar.
+
+## Performance
+
+Encryption adds minimal overhead to normal operations:
+
+- **Database queries**: ~1% overhead (SQLCipher page-level decryption)
+- **Database inserts**: ~4.6x overhead during sync (SQLCipher WAL synchronization)
+- **Parquet queries**: Negligible (DuckDB Modular Encryption decrypts at read time)
+
+Sync throughput remains practical for large archives. Query performance is essentially unchanged.
